@@ -2122,7 +2122,12 @@ addEventListener("resize",()=>{
 });
 
 function renderResult(){
-  const sorted=AXES.map(a=>[a,score[a]]).sort((x,y)=>y[1]-x[1]);
+  /* 軸の点が同点のとき（第20回）：並び順で決めず、①逃げ道の答え（加点なし）をした軸は後ろ ②答えで加点が多い軸を前、の順で決める。
+     11/3 の議長の回は 疲3・憂3・寂3 の同点で、「疲れはそれほどでもない」と答えた疲が並び順で題に来た */
+  const aff={}, denied=new Set();
+  AXES.forEach(a=>aff[a]=0);
+  answers.forEach(a=>{ const ks=Object.keys(a.add||{}); if(ks.length===0) denied.add(a.axis); ks.forEach(k=>aff[k]+=a.add[k]); });
+  const sorted=AXES.map(a=>[a,score[a]]).sort((x,y)=>y[1]-x[1]||(denied.has(x[0])-denied.has(y[0]))||aff[y[0]]-aff[x[0]]);
   const p=sorted[0][0], s=sorted[1][0];
   const title=`${POET[p]}のなかの${POET[s]}`;
   const core=pickCore(p);
