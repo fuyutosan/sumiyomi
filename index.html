@@ -574,8 +574,8 @@ h1 .tc:nth-child(3){animation-delay:3.24s}
 /* 三つに通う糸の一文：本文（.r-body）の直前に1つ。本文と同じ大きさ・やや薄い墨・斜体にはしない */
 .r-thread{line-height:1.9;letter-spacing:.02em;font-size:.95rem;color:var(--ink-70);margin-bottom:10px}
 /* 拾った言葉の読み：各見立ての直後に小さく1行（#66625a は紙色に対して約5:1）。核心の見立てはやや大きく */
-.r-wread{display:block;margin-top:2px;font-size:.76rem;line-height:1.8;letter-spacing:.02em;color:var(--ink-soft)}
-.r-core .r-wread{font-size:.8rem}
+.r-wread{display:block;margin-top:2px;font-size:.85rem;line-height:1.8;letter-spacing:.02em;color:var(--ink-soft)} /* 第20回：.76rem（12px台）は薄すぎて読み終える前に力が尽きる（代弁B）。13.5px 以上に */
+.r-core .r-wread{font-size:.88rem}
 /* 問いのなかった言葉だけ、本文の後ろに「語｜読み」で残す */
 .r-words{margin:16px 0}
 .r-wline{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dotted var(--ink-25);font-size:.88rem;line-height:1.85}
@@ -595,12 +595,14 @@ h1 .tc:nth-child(3){animation-delay:3.24s}
 .r-care-list li{margin:0 0 6px}
 .r-care a{display:inline-block;color:var(--ink);text-underline-offset:4px}
 /* 第18回：見立てへの一押し（押した数を記録するだけ。画面は変えない）。重いときは出さない。正誤ではなく「距離」の言葉にして、占いの「当たった？」に見せない */
-.r-feel{margin:26px 0 0;text-align:center;font-size:.85rem;letter-spacing:.12em;color:var(--ink-70)}
+.r-feel{margin:26px 0 0;text-align:center;font-size:.9rem;letter-spacing:.12em;color:var(--ink-70)}
 .r-feel:focus:not(:focus-visible){outline:none}
 .r-feel-q{margin:0}
-.r-feel button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;padding:10px 6px;margin:0 .5em;min-height:44px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--ink-25);text-underline-offset:6px}
-.r-feel button:hover,.r-feel button:focus-visible{color:var(--shu);text-decoration-color:var(--shu)}
-.r-note{margin:22px 0 0;text-align:center;font-size:.78rem;line-height:1.9;letter-spacing:.04em;color:#66625a}
+/* 第20回：下線だけの文字はボタンに見えず、結果まで来た人が押さずに帰った（11/3）。半紙の小さな二枚（墨の細い枠・紙の白）にする */
+.r-feel button{background:rgba(255,255,255,.55);border:1px solid var(--ink-45);border-radius:2px;color:var(--ink);font:inherit;font-size:.92rem;letter-spacing:.1em;padding:10px 18px;margin:10px .35em 0;min-height:44px;min-width:7.5em;cursor:pointer;box-shadow:1px 1px 0 var(--ink-25)}
+.r-feel button:hover,.r-feel button:focus-visible{color:var(--shu);border-color:var(--shu)}
+.r-feel-note{margin:10px 0 0;font-size:.78rem;letter-spacing:.04em;color:var(--ink-soft)}
+.r-note{margin:22px 0 0;text-align:center;font-size:.82rem;line-height:1.9;letter-spacing:.04em;color:#66625a}
 
 /* ===== 結果札オーバーレイ ===== */
 #overlay{position:fixed;inset:0;z-index:20;background:rgba(29,26,21,.62);backdrop-filter:blur(5px);
@@ -2151,7 +2153,18 @@ function renderResult(){
   /* 型が重ならないときは、まず crossThread（型の付いた答え2つを映す一文・第13回）。出せなければ、次の軸の糸 */
   /* 三つに通う糸：答えの型が重なっていればその型の一文。なければ、拾った語の a と答えの add の軸ごとの合計（＝score）のうち、主軸を除いて最大の軸 x が3以上のときだけ */
   const x=sorted.find(e=>e[0]!==p);
-  const thread=dom?TAGTXT[dom].thread:(crossThread()||(x[1]>=3?THREAD[x[0]]:""));
+  /* 第20回 ずれの一文：拾った言葉（直感）が指した軸を、答え（意識）で「それほどでもない」と退けた回だけ、その差を並べて置く（事実2つ＋許可1つ。判定しない）。
+     重い回と、その軸が主軸のまま（本文が SOFT になる回）は出さない。段を増やさず、糸の一文の位置に糸の代わりに出す。言葉の読みと重みが大きい語を優先 */
+  const zureOf=()=>{
+    if(heavy) return "";
+    const cands=answers.filter(a=>a.axis!==p&&Object.keys(a.add||{}).length===0).map(a=>({a,w:picked.find(w=>w.t===a.word)})).filter(c=>c.w&&(c.w.a[c.a.axis]||0)>0);
+    if(!cands.length) return "";
+    const c=cands.sort((u,v)=>(v.w.a[v.a.axis]||0)-(u.w.a[u.a.axis]||0))[0];
+    const said=c.a.text.split("。").filter(Boolean).pop();
+    return `あなたが拾った<span class="nw">「${c.w.t}」</span>は${PLAIN[c.a.axis]}を指し、答えは<span class="nw">『${said}』</span>と言いました。どちらも、今日のあなたです。差があるところは、少し眺めておいてもいいところかもしれません。`;
+  };
+  const zure=zureOf();
+  const thread=zure||(dom?TAGTXT[dom].thread:(crossThread()||(x[1]>=3?THREAD[x[0]]:"")));
   /* 主軸の問いに逃げ道の答えを選んだか。選んでいたら、冒頭を「〜の気配と、」（答えが「少し違う」の澄・温は「〜に近い何かと、」）にし、本文を SOFT に、補足（主軸を言い切る）は出さない */
   const deny=answers.some(a=>a.axis===p&&Object.keys(a.add||{}).length===0);
   const near=p==="澄"||p==="温";
@@ -2198,6 +2211,7 @@ function renderResult(){
       </div>`:`<div class="r-feel" role="group" aria-live="polite">
         <p class="r-feel-q">この見立ては、</p>
         <button type="button" onclick="feel(this,'near')">近かった</button><button type="button" onclick="feel(this,'far')"><span class="nw">少し遠かった</span></button>
+        <p class="r-feel-note">${bx("押した数だけを数えます。言葉は送りません。")}</p>
       </div>`}
       <div class="r-btns">
         <button class="btn shu" onclick="makeFuda()">札をつくる</button>
