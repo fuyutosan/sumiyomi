@@ -1,0 +1,15 @@
+# 墨詠み
+
+> なんでこんな気分か 自分でもよく分からない日に。浮かぶ言葉を直感で三つ拾い 短い問いに答えると いまの気持ちを言葉にして返します。書かずに約2分・登録なし・無料。
+
+- URL: https://sumiyomi.pages.dev/
+
+## ページ
+
+- [墨詠み](https://sumiyomi.pages.dev/): 本体
+- [墨詠みとは](https://sumiyomi.pages.dev/about/): 説明
+- [とどく](https://sumiyomi.pages.dev/todoku/)
+
+## 作った人
+
+- シロタ（熊猫シロタ）：プログラミング未経験の会社員パンダ。AIといっしょにアプリやゲームを作っている。公式サイト https://shirota.pages.dev/ ・ほかの作品は HANGAR F. https://hangar-f.pages.dev/
